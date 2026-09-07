@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cineflix - Seu Catálogo de Filmes</title>
-    <link rel="icon" type="image/png" href="images/foto.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/png" href="assets/images/foto.png" />
+    <link rel="stylesheet" href="css/styles.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
   <body>
     <div id="splash-screen" class="splash-container" aria-label="Carregando Cineflix">
       <div class="splash-content">
-        <img src="images/foto.png" alt="Logo Cineflix" class="splash-logo" />
+        <img src="assets/images/foto.png" alt="Logo Cineflix" class="splash-logo" />
         <h1 class="splash-title">CINEFLIX</h1>
         <div class="splash-loader" aria-hidden="true"></div>
       </div>
@@ -21,7 +21,7 @@
 
     <header class="navbar">
       <div class="logo-container">
-        <img src="images/foto.png" alt="Logo Cineflix" />
+        <img src="assets/images/foto.png" alt="Logo Cineflix" />
         <span>Meu Catálogo</span>
       </div>
 
@@ -137,15 +137,77 @@
       </div>
     </div>
 
+    <div id="login-container" class="login-box">
+      <h2>Entrar no Cineflix</h2>
+      <p>Acesse para salvar seus filmes favoritos e avaliações</p>
+      <div id="googleBtn"></div>
+    </div>
+
+    <div id="login-modal" class="auth-card">
+      <h2>Entrar no Cineflix</h2>
+      <p>Acesse para sincronizar sua lista de filmes</p>
+
+      <form id="emailLoginForm" class="auth-form">
+        <div class="input-group">
+          <label for="userEmail">E-mail ou Usuário</label>
+          <input type="text" id="userEmail" placeholder="seu@email.com" required />
+        </div>
+
+        <div class="input-group">
+          <label for="userPassword">Senha</label>
+          <input type="password" id="userPassword" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn-primary">Entrar com Senha</button>
+        <button type="button" id="btnToggleRegister" class="btn-link">Não tem conta? Cadastre-se</button>
+      </form>
+
+      <div class="divider">
+        <span>OU</span>
+      </div>
+
+      <div id="googleBtn"></div>
+    </div>
+
     <script src="/config.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="google-auth.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="auth/google-auth.js" defer></script>
+    <script src="js/app.js" defer></script>
   </body>
 </html>
-<section id="login-container" class="login-box">
-  <h2>Entrar no Cineflix</h2>
-  <p>Acesse para salvar seus filmes favoritos e avaliações</p>
+<!-- Tela cheia de bloqueio / Login e Cadastro -->
+<div id="auth-overlay" class="auth-overlay">
+  <div class="auth-card">
+    <h2>Entrar no Cineflix</h2>
+    <p>Acesse para sincronizar sua lista de filmes</p>
 
-  <div id="googleBtn"></div>
-</section>
+    <!-- Formulário E-mail e Senha -->
+    <form id="emailLoginForm" class="auth-form">
+      <div class="input-group">
+        <label for="userEmail">E-mail ou Usuário</label>
+        <input type="text" id="userEmail" placeholder="seu@email.com" required />
+      </div>
+
+      <div class="input-group">
+        <label for="userPassword">Senha</label>
+        <input type="password" id="userPassword" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn-primary">Entrar com Senha</button>
+      <button type="button" id="btnToggleRegister" class="btn-link">Não tem conta? Cadastre-se</button>
+    </form>
+
+    <!-- Divisor OU -->
+    <div class="divider">
+      <span>OU</span>
+    </div>
+
+    <!-- Botão oficial do Google centralizado dentro do card -->
+    <div id="googleBtn" class="google-btn-container"></div>
+  </div>
+</div>
+
+<!-- Conteúdo principal do Cineflix (fica escondido por trás) -->
+<div id="app-content">
+  <!-- Seus banners, busca de filmes, biblioteca, etc. -->
+</div>

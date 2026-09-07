@@ -27,7 +27,7 @@ window.addEventListener('load', function () {
   }
 
   window.google.accounts.id.initialize({
-    client_id: 'SEU_CLIENT_ID_AQUI.apps.googleusercontent.com',
+    client_id: '14529111101-p9n4s3une9pc0qkttpgcpr3bgepaldc0.apps.googleusercontent.com',
     callback: handleCredentialResponse
   });
 

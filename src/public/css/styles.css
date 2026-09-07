@@ -1004,3 +1004,111 @@ input {
     align-items: center;
   }
 }
+.auth-card {
+  max-width: 380px;
+  margin: 40px auto;
+  padding: 30px;
+  background-color: #111827;
+  border-radius: 12px;
+  color: #f3f4f6;
+  border: 1px solid #1f2937;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 5px;
+  font-size: 0.85rem;
+}
+
+.input-group input {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #374151;
+  background-color: #1f2937;
+  color: #ffffff;
+  outline: none;
+}
+
+.btn-primary {
+  background-color: #e50914;
+  color: #ffffff;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 20px 0;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #374151;
+}
+
+.divider span {
+  padding: 0 10px;
+}
+/* Bloqueio total em tela cheia */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000000; /* Fundo preto total */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000; /* Fica acima de qualquer elemento */
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+/* Oculta suavemente após login */
+.auth-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Card centralizado */
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 28px;
+  background-color: #111827;
+  border-radius: 12px;
+  border: 1px solid #1f2937;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+  text-align: center;
+  color: #f3f4f6;
+}
+
+.google-btn-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
