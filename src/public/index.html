@@ -32,76 +32,81 @@
         <button id="tabListBtn" class="nav-btn" type="button" onclick="trocarAba('list')" aria-controls="listSection">
           Minha coleção
         </button>
+        <button id="btnLogout" class="nav-btn btn-logout" type="button">
+          Sair
+        </button>
       </nav>
     </header>
 
-    <main class="container">
-      <section class="hero-panel" aria-label="Resumo do catálogo">
-        <div class="hero-copy">
-          <p class="eyebrow">Sua biblioteca</p>
-          <h1>Descubra e organize os filmes que quer ver.</h1>
-        </div>
-        <div class="hero-stats" aria-label="Estatísticas do catálogo">
-          <div>
-            <strong>Curadoria</strong>
-            <span>Personalizada</span>
+    <div id="app-content">
+      <main class="container">
+        <section class="hero-panel" aria-label="Resumo do catálogo">
+          <div class="hero-copy">
+            <p class="eyebrow">Sua biblioteca</p>
+            <h1>Descubra e organize os filmes que quer ver.</h1>
           </div>
-          <div>
-            <strong>Lista</strong>
-            <span>Fácil de manter</span>
+          <div class="hero-stats" aria-label="Estatísticas do catálogo">
+            <div>
+              <strong>Curadoria</strong>
+              <span>Personalizada</span>
+            </div>
+            <div>
+              <strong>Lista</strong>
+              <span>Fácil de manter</span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="searchSection" class="tab-content active" aria-labelledby="heading-search">
-        <header class="section-header">
-          <h2 id="heading-search" class="section-title">Pesquisar filmes</h2>
-        </header>
+        <section id="searchSection" class="tab-content active" aria-labelledby="heading-search">
+          <header class="section-header">
+            <h2 id="heading-search" class="section-title">Pesquisar filmes</h2>
+          </header>
 
-        <div class="search-box">
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="Digite o nome de um filme..."
-            onkeydown="checarEnter(event)"
-            aria-label="Buscar filme por título"
-            autocomplete="off"
-          />
-          <button id="clearSearchBtn" class="clear-search-btn" type="button" aria-label="Limpar busca">✕</button>
-          <button class="btn-primary" type="button" onclick="buscarFilmes()">Buscar</button>
-          <div id="searchResults" class="results-dropdown"></div>
-        </div>
+          <div class="search-box">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Digite o nome de um filme..."
+              onkeydown="checarEnter(event)"
+              aria-label="Buscar filme por título"
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" class="clear-search-btn" type="button" aria-label="Limpar busca">✕</button>
+            <button class="btn-primary" type="button" onclick="buscarFilmes()">Buscar</button>
+            <div id="searchResults" class="results-dropdown"></div>
+          </div>
 
-        <div id="searchResult" class="search-result-container" aria-live="polite"></div>
-        <div id="savedMoviesSection" class="saved-movies-grid" aria-labelledby="heading-search"></div>
-      </section>
+          <div id="searchResult" class="search-result-container" aria-live="polite"></div>
+          <div id="savedMoviesSection" class="saved-movies-grid" aria-labelledby="heading-search"></div>
+        </section>
 
-      <section id="listSection" class="tab-content" aria-labelledby="heading-list">
-        <header class="section-header">
-          <h2 id="heading-list" class="section-title">Minha Coleção</h2>
+        <section id="listSection" class="tab-content" aria-labelledby="heading-list">
+          <header class="section-header">
+            <h2 id="heading-list" class="section-title">Minha Coleção</h2>
 
-          <nav class="filter-bar" aria-label="Filtros da Lista">
-            <button class="filter-btn active" type="button" onclick="filtrarLista('todos')">Todos</button>
-            <button class="filter-btn" type="button" onclick="filtrarLista('Quero Assistir')">Quero Assistir</button>
-            <button class="filter-btn" type="button" onclick="filtrarLista('Já Assistido')">Já Assistido</button>
-            <label class="sort-control" for="sortSelect">
-              <span>Ordenar</span>
-              <select id="sortSelect" aria-label="Ordenar filmes" onchange="ordenarLista(this.value)">
-                <option value="recentes">Mais recentes</option>
-                <option value="antigos">Mais antigos</option>
-                <option value="titulo">Título A-Z</option>
-              </select>
-            </label>
-          </nav>
-        </header>
+            <nav class="filter-bar" aria-label="Filtros da Lista">
+              <button class="filter-btn active" type="button" onclick="filtrarLista('todos')">Todos</button>
+              <button class="filter-btn" type="button" onclick="filtrarLista('Quero Assistir')">Quero Assistir</button>
+              <button class="filter-btn" type="button" onclick="filtrarLista('Já Assistido')">Já Assistido</button>
+              <label class="sort-control" for="sortSelect">
+                <span>Ordenar</span>
+                <select id="sortSelect" aria-label="Ordenar filmes" onchange="ordenarLista(this.value)">
+                  <option value="recentes">Mais recentes</option>
+                  <option value="antigos">Mais antigos</option>
+                  <option value="titulo">Título A-Z</option>
+                </select>
+              </label>
+            </nav>
+          </header>
 
-        <div id="catalogGrid" class="catalog-grid" aria-live="polite"></div>
-      </section>
-    </main>
+          <div id="catalogContainer" class="catalog-grid" aria-live="polite"></div>
+        </section>
+      </main>
 
-    <footer class="footer">
-      <p>&copy; 2026 Cineflix. Todos os direitos reservados.</p>
-    </footer>
+      <footer class="footer">
+        <p>&copy; 2026 Cineflix. Todos os direitos reservados.</p>
+      </footer>
+    </div>
 
     <div id="movieModal" class="modal-overlay" aria-hidden="true">
       <div class="modal-content">
@@ -137,36 +142,32 @@
       </div>
     </div>
 
-    <div id="login-container" class="login-box">
-      <h2>Entrar no Cineflix</h2>
-      <p>Acesse para salvar seus filmes favoritos e avaliações</p>
-      <div id="googleBtn"></div>
-    </div>
+    <div id="auth-overlay" class="auth-overlay">
+      <div class="auth-card">
+        <h2>Entrar no Cineflix</h2>
+        <p>Acesse para sincronizar sua lista de filmes</p>
 
-    <div id="login-modal" class="auth-card">
-      <h2>Entrar no Cineflix</h2>
-      <p>Acesse para sincronizar sua lista de filmes</p>
+        <form id="emailLoginForm" class="auth-form">
+          <div class="input-group">
+            <label for="userEmail">E-mail ou Usuário</label>
+            <input type="text" id="userEmail" placeholder="seu@email.com" required />
+          </div>
 
-      <form id="emailLoginForm" class="auth-form">
-        <div class="input-group">
-          <label for="userEmail">E-mail ou Usuário</label>
-          <input type="text" id="userEmail" placeholder="seu@email.com" required />
+          <div class="input-group">
+            <label for="userPassword">Senha</label>
+            <input type="password" id="userPassword" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn-primary">Entrar com Senha</button>
+          <button type="button" id="btnToggleRegister" class="btn-link">Não tem conta? Cadastre-se</button>
+        </form>
+
+        <div class="divider">
+          <span>OU</span>
         </div>
 
-        <div class="input-group">
-          <label for="userPassword">Senha</label>
-          <input type="password" id="userPassword" placeholder="••••••••" required />
-        </div>
-
-        <button type="submit" class="btn-primary">Entrar com Senha</button>
-        <button type="button" id="btnToggleRegister" class="btn-link">Não tem conta? Cadastre-se</button>
-      </form>
-
-      <div class="divider">
-        <span>OU</span>
+        <div id="googleBtn" class="google-btn-container"></div>
       </div>
-
-      <div id="googleBtn"></div>
     </div>
 
     <script src="/config.js"></script>
@@ -175,39 +176,3 @@
     <script src="js/app.js" defer></script>
   </body>
 </html>
-<!-- Tela cheia de bloqueio / Login e Cadastro -->
-<div id="auth-overlay" class="auth-overlay">
-  <div class="auth-card">
-    <h2>Entrar no Cineflix</h2>
-    <p>Acesse para sincronizar sua lista de filmes</p>
-
-    <!-- Formulário E-mail e Senha -->
-    <form id="emailLoginForm" class="auth-form">
-      <div class="input-group">
-        <label for="userEmail">E-mail ou Usuário</label>
-        <input type="text" id="userEmail" placeholder="seu@email.com" required />
-      </div>
-
-      <div class="input-group">
-        <label for="userPassword">Senha</label>
-        <input type="password" id="userPassword" placeholder="••••••••" required />
-      </div>
-
-      <button type="submit" class="btn-primary">Entrar com Senha</button>
-      <button type="button" id="btnToggleRegister" class="btn-link">Não tem conta? Cadastre-se</button>
-    </form>
-
-    <!-- Divisor OU -->
-    <div class="divider">
-      <span>OU</span>
-    </div>
-
-    <!-- Botão oficial do Google centralizado dentro do card -->
-    <div id="googleBtn" class="google-btn-container"></div>
-  </div>
-</div>
-
-<!-- Conteúdo principal do Cineflix (fica escondido por trás) -->
-<div id="app-content">
-  <!-- Seus banners, busca de filmes, biblioteca, etc. -->
-</div>

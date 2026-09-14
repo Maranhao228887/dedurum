@@ -1,19 +1,22 @@
-function handleCredentialResponse(response) {
+﻿function handleCredentialResponse(response) {
   const payloadBase64 = response.credential.split('.')[1];
   const decodedData = JSON.parse(atob(payloadBase64));
 
-  console.log('Token recebido:', response.credential);
-  console.log('Usuário logado:', decodedData.name, decodedData.email);
-
-  localStorage.setItem('user', JSON.stringify({
+  const usuario = {
     name: decodedData.name,
     email: decodedData.email,
     picture: decodedData.picture
-  }));
+  };
 
-  const loginContainer = document.getElementById('login-container');
-  if (loginContainer) {
-    loginContainer.style.display = 'none';
+  localStorage.setItem('user', JSON.stringify(usuario));
+
+  const authOverlay = document.getElementById('auth-overlay');
+  if (authOverlay) {
+    authOverlay.classList.add('hidden');
+  }
+
+  if (typeof window.liberarAcessoApp === 'function') {
+    window.liberarAcessoApp(usuario);
   }
 
   alert(`Bem-vindo, ${decodedData.name}!`);

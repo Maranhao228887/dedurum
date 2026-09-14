@@ -710,109 +710,83 @@ document.addEventListener('DOMContentLoaded', () => {
 
   carregarMinhaLista();
 });
-// Base de usuários locais (simulada)
 function getContasCadastradas() {
-  return JSON.parse(localStorage.getItem('cineflix_registered_users')) || [];
+  const contas = localStorage.getItem('cineflix_registered_users');
+  return contas ? JSON.parse(contas) : [];
 }
 
-// Login com E-mail e Senha
-document.getElementById('emailLoginForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const email = document.getElementById('userEmail').value.trim().toLowerCase();
-  const pass = document.getElementById('userPassword').value;
-
-  const contas = getContasCadastradas();
-  const contaExistente = contas.find(u => u.email === email && u.password === pass);
-
-  if (contaExistente) {
-    // Salva a mesma estrutura de sessão que o Google usa
-    localStorage.setItem('user', JSON.stringify({
-      name: contaExistente.name,
-      email: contaExistente.email,
-      picture: null
-    }));
-
-    alert(`Bem-vindo de volta, ${contaExistente.name}!`);
-    document.getElementById('login-modal').style.display = 'none';
-    renderizarMinhaBiblioteca(); // Carrega os favoritos desse e-mail
-  } else {
-    alert('E-mail ou senha incorretos! Se ainda não tem cadastro, use o botão abaixo.');
-  }
-});
-
-// Cadastro rápido para novos usuários
-document.getElementById('btnToggleRegister').addEventListener('click', () => {
-  const nome = prompt('Digite seu Nome:');
-  const email = prompt('Digite seu E-mail:');
-  const senha = prompt('Crie uma Senha:');
-
-  if (!nome || !email || !senha) {
-    alert('Preencha todos os campos para se cadastrar.');
-    return;
-  }
-
-  const contas = getContasCadastradas();
-  if (contas.some(u => u.email === email.toLowerCase())) {
-    alert('Esse e-mail já está cadastrado!');
-    return;
-  }
-
-  contas.push({ name: nome, email: email.toLowerCase(), password: senha });
-  localStorage.setItem('cineflix_registered_users', JSON.stringify(contas));
-  alert('Cadastro realizado com sucesso! Agora é só entrar.');
-});
-const authOverlay = document.getElementById('auth-overlay');
-
-// Função para fechar a tela de autenticação e liberar o app
 function liberarAcessoApp(usuario) {
-  authOverlay.classList.add('hidden');
-  console.log(`Acesso liberado para: ${usuario.name || usuario.email}`);
-  
-  // Carrega os dados da aplicação
+  const authOverlay = document.getElementById('auth-overlay');
+  if (authOverlay) {
+    authOverlay.classList.add('hidden');
+  }
+
   if (typeof renderizarMinhaBiblioteca === 'function') {
     renderizarMinhaBiblioteca();
   }
 }
 
-// 1. Ao carregar a página: verificar se já está logado
-window.addEventListener('DOMContentLoaded', () => {
-  const usuarioLogado = JSON.parse(localStorage.getItem('user'));
-  if (usuarioLogado) {
-    // Já tem login salvo, não precisa mostrar a tela preta
-    authOverlay.classList.add('hidden');
-    if (typeof renderizarMinhaBiblioteca === 'function') renderizarMinhaBiblioteca();
+window.liberarAcessoApp = liberarAcessoApp;
+
+function configurarAutenticacao() {
+  const loginForm = document.getElementById('emailLoginForm');
+  const botaoCadastro = document.getElementById('btnToggleRegister');
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById('userEmail').value.trim().toLowerCase();
+      const senha = document.getElementById('userPassword').value;
+      const contas = getContasCadastradas();
+      const conta = contas.find((usuario) => usuario.email === email && usuario.password === senha);
+
+      if (!conta) {
+        alert('E-mail ou senha incorretos!');
+        return;
+      }
+
+      const usuario = {
+        name: conta.name,
+        email: conta.email,
+        picture: null
+      };
+
+      localStorage.setItem('user', JSON.stringify(usuario));
+      liberarAcessoApp(usuario);
+    });
   }
-});
 
-// 2. No callback do Google
-function handleCredentialResponse(response) {
-  const payloadBase64 = response.credential.split('.')[1];
-  const decodedData = JSON.parse(atob(payloadBase64));
+  if (botaoCadastro) {
+    botaoCadastro.addEventListener('click', () => {
+      const nome = prompt('Digite seu Nome:');
+      const email = prompt('Digite seu E-mail:');
+      const senha = prompt('Crie uma Senha:');
 
-  const usuario = {
-    name: decodedData.name,
-    email: decodedData.email,
-    picture: decodedData.picture
-  };
+      if (!nome || !email || !senha) {
+        alert('Preencha todos os campos para se cadastrar.');
+        return;
+      }
 
-  localStorage.setItem('user', JSON.stringify(usuario));
-  liberarAcessoApp(usuario);
+      const contas = getContasCadastradas();
+      if (contas.some((usuario) => usuario.email === email.toLowerCase())) {
+        alert('Esse e-mail já está cadastrado!');
+        return;
+      }
+
+      contas.push({ name: nome, email: email.toLowerCase(), password: senha });
+      localStorage.setItem('cineflix_registered_users', JSON.stringify(contas));
+      alert('Cadastro realizado com sucesso! Agora é só entrar.');
+    });
+  }
 }
 
-// 3. No submit do formulário tradicional
-document.getElementById('emailLoginForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const email = document.getElementById('userEmail').value.trim().toLowerCase();
-  const pass = document.getElementById('userPassword').value;
+window.addEventListener('DOMContentLoaded', () => {
+  const usuarioLogado = JSON.parse(localStorage.getItem('user') || 'null');
 
-  const contas = JSON.parse(localStorage.getItem('cineflix_registered_users')) || [];
-  const conta = contas.find(u => u.email === email && u.password === pass);
-
-  if (conta) {
-    const usuario = { name: conta.name, email: conta.email, picture: null };
-    localStorage.setItem('user', JSON.stringify(usuario));
-    liberarAcessoApp(usuario);
-  } else {
-    alert('E-mail ou senha incorretos!');
+  if (usuarioLogado) {
+    liberarAcessoApp(usuarioLogado);
   }
+
+  configurarAutenticacao();
 });
