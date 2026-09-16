@@ -1,178 +1,301 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cineflix - Seu Catálogo de Filmes</title>
-    <link rel="icon" type="image/png" href="assets/images/foto.png" />
-    <link rel="stylesheet" href="css/styles.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="splash-screen" class="splash-container" aria-label="Carregando Cineflix">
-      <div class="splash-content">
-        <img src="assets/images/foto.png" alt="Logo Cineflix" class="splash-logo" />
-        <h1 class="splash-title">CINEFLIX</h1>
-        <div class="splash-loader" aria-hidden="true"></div>
-      </div>
-    </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal do Jogo - Preview Interativo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Estilos e animações customizadas */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.08); }
+    }
+    .animate-glow {
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+    .delay-3s {
+      animation-delay: 3s;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
 
-    <header class="navbar">
-      <div class="logo-container">
-        <img src="assets/images/foto.png" alt="Logo Cineflix" />
-        <span>Meu Catálogo</span>
-      </div>
+  <!-- Fundo com Canvas de partículas interativas -->
+  <canvas id="bg-particles" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
-      <nav class="nav-links" aria-label="Navegação principal">
-        <button id="tabSearchBtn" class="nav-btn active" type="button" onclick="trocarAba('search')" aria-controls="searchSection">
-          Buscar filmes
+  <!-- Brilhos coloridos de fundo (Efeito de iluminação suave) -->
+  <div class="fixed top-1/4 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl animate-glow pointer-events-none z-0"></div>
+  <div class="fixed bottom-10 -right-40 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-glow delay-3s pointer-events-none z-0"></div>
+
+  <!-- Conteúdo Principal -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- Barra de Navegação -->
+    <header class="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <i data-lucide="gamepad-2" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="font-bold text-lg tracking-wider bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">
+            CYBER SURVIVOR
+          </span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+          <a href="#jogo" class="hover:text-cyan-400 transition-colors">Jogar Online</a>
+          <a href="#recursos" class="hover:text-cyan-400 transition-colors">Mecânicas</a>
+          <a href="#comunidade" class="hover:text-cyan-400 transition-colors">Atualizações</a>
+        </nav>
+
+        <button onclick="abrirModalControles()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition-all text-sm font-medium">
+          <i data-lucide="keyboard" class="w-4 h-4"></i>
+          <span>Controles</span>
         </button>
-        <button id="tabListBtn" class="nav-btn" type="button" onclick="trocarAba('list')" aria-controls="listSection">
-          Minha coleção
-        </button>
-        <button id="btnLogout" class="nav-btn btn-logout" type="button">
-          Sair
-        </button>
-      </nav>
+      </div>
     </header>
 
-    <div id="app-content">
-      <main class="container">
-        <section class="hero-panel" aria-label="Resumo do catálogo">
-          <div class="hero-copy">
-            <p class="eyebrow">Sua biblioteca</p>
-            <h1>Descubra e organize os filmes que quer ver.</h1>
-          </div>
-          <div class="hero-stats" aria-label="Estatísticas do catálogo">
-            <div>
-              <strong>Curadoria</strong>
-              <span>Personalizada</span>
-            </div>
-            <div>
-              <strong>Lista</strong>
-              <span>Fácil de manter</span>
-            </div>
-          </div>
-        </section>
+    <!-- Hero Section / Vitrine do Jogo -->
+    <main class="max-w-6xl mx-auto px-6 py-12 flex-1 flex flex-col gap-16">
+      
+      <!-- Chamada Principal -->
+      <section class="text-center max-w-3xl mx-auto space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Versão WebGL Disponível
+        </div>
+        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">
+          Sobreviva às ondas em um mundo <span class="bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">dinâmico em 3D</span>
+        </h1>
+        <p class="text-slate-400 text-base md:text-lg leading-relaxed">
+          Desenvolvido na Godot Engine e otimizado diretamente para o seu navegador. Participe da batalha, colete itens raros e derrote chefes desafiadores.
+        </p>
+      </section>
 
-        <section id="searchSection" class="tab-content active" aria-labelledby="heading-search">
-          <header class="section-header">
-            <h2 id="heading-search" class="section-title">Pesquisar filmes</h2>
-          </header>
-
-          <div class="search-box">
-            <input
-              id="searchInput"
-              type="search"
-              placeholder="Digite o nome de um filme..."
-              onkeydown="checarEnter(event)"
-              aria-label="Buscar filme por título"
-              autocomplete="off"
-            />
-            <button id="clearSearchBtn" class="clear-search-btn" type="button" aria-label="Limpar busca">✕</button>
-            <button class="btn-primary" type="button" onclick="buscarFilmes()">Buscar</button>
-            <div id="searchResults" class="results-dropdown"></div>
-          </div>
-
-          <div id="searchResult" class="search-result-container" aria-live="polite"></div>
-          <div id="savedMoviesSection" class="saved-movies-grid" aria-labelledby="heading-search"></div>
-        </section>
-
-        <section id="listSection" class="tab-content" aria-labelledby="heading-list">
-          <header class="section-header">
-            <h2 id="heading-list" class="section-title">Minha Coleção</h2>
-
-            <nav class="filter-bar" aria-label="Filtros da Lista">
-              <button class="filter-btn active" type="button" onclick="filtrarLista('todos')">Todos</button>
-              <button class="filter-btn" type="button" onclick="filtrarLista('Quero Assistir')">Quero Assistir</button>
-              <button class="filter-btn" type="button" onclick="filtrarLista('Já Assistido')">Já Assistido</button>
-              <label class="sort-control" for="sortSelect">
-                <span>Ordenar</span>
-                <select id="sortSelect" aria-label="Ordenar filmes" onchange="ordenarLista(this.value)">
-                  <option value="recentes">Mais recentes</option>
-                  <option value="antigos">Mais antigos</option>
-                  <option value="titulo">Título A-Z</option>
-                </select>
-              </label>
-            </nav>
-          </header>
-
-          <div id="catalogContainer" class="catalog-grid" aria-live="polite"></div>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <p>&copy; 2026 Cineflix. Todos os direitos reservados.</p>
-      </footer>
-    </div>
-
-    <div id="movieModal" class="modal-overlay" aria-hidden="true">
-      <div class="modal-content">
-        <button id="closeModal" class="close-btn" aria-label="Fechar modal">&times;</button>
-
-        <div class="modal-body">
-          <div class="modal-poster">
-            <img id="modalImg" src="" alt="Capa do filme" />
-          </div>
-
-          <div class="modal-details">
-            <h2 id="modalTitle">Título do Filme</h2>
-
-            <div class="modal-meta">
-              <span id="modalDate">📅 --/--/----</span>
-              <span id="modalRuntime">⏱️ -- min</span>
-              <span id="modalRating">⭐ --/10</span>
+      <!-- Frame do Jogo (Simulador de Godot Web Player) -->
+      <section id="jogo" class="w-full">
+        <div class="glass-card rounded-2xl p-2 md:p-3 shadow-2xl transition-all">
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 flex flex-col items-center justify-center group border border-slate-800">
+            
+            <!-- Interface interna simulada -->
+            <div id="game-placeholder" class="text-center p-6 space-y-4 flex flex-col items-center">
+              <div class="w-16 h-16 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+                <i data-lucide="play" class="w-8 h-8 fill-current"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-xl text-white">Carregar Godot Web Player</h3>
+                <p class="text-sm text-slate-400 max-w-md mt-1">
+                  Clique no botão abaixo para inicializar o motor e renderizar o canvas do jogo diretamente nesta janela.
+                </p>
+              </div>
+              <button onclick="iniciarJogoSimulado()" id="btn-iniciar" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 font-semibold shadow-lg shadow-indigo-500/25 transition-all active:scale-95 flex items-center gap-2">
+                <i data-lucide="power" class="w-4 h-4"></i>
+                Iniciar Jogo
+              </button>
             </div>
 
-            <div id="modalGenres" class="genres-container"></div>
-
-            <h3>Sinopse</h3>
-            <p id="modalOverview">Carregando sinopse...</p>
-
-            <div class="extra-info">
-              <p><strong>Direção:</strong> <span id="modalDirector">N/A</span></p>
-              <p><strong>Elenco principal:</strong> <span id="modalCast">N/A</span></p>
-              <p><strong>Orçamento:</strong> <span id="modalBudget">N/A</span></p>
-              <p><strong>Receita:</strong> <span id="modalRevenue">N/A</span></p>
+            <!-- Barra de ferramentas do Player (Tela Cheia, Mudo, etc.) -->
+            <div class="absolute bottom-3 right-3 flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-800 text-slate-400 text-xs">
+              <button onclick="toggleTelaCheia()" class="hover:text-white flex items-center gap-1.5 transition-colors">
+                <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+                <span>Tela Cheia</span>
+              </button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <div id="auth-overlay" class="auth-overlay">
-      <div class="auth-card">
-        <h2>Entrar no Cineflix</h2>
-        <p>Acesse para sincronizar sua lista de filmes</p>
-
-        <form id="emailLoginForm" class="auth-form">
-          <div class="input-group">
-            <label for="userEmail">E-mail ou Usuário</label>
-            <input type="text" id="userEmail" placeholder="seu@email.com" required />
+      <!-- Recursos do Jogo (Cards Interativos) -->
+      <section id="recursos" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Card 1 -->
+        <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-4">
+            <i data-lucide="cpu" class="w-6 h-6"></i>
           </div>
-
-          <div class="input-group">
-            <label for="userPassword">Senha</label>
-            <input type="password" id="userPassword" placeholder="••••••••" required />
-          </div>
-
-          <button type="submit" class="btn-primary">Entrar com Senha</button>
-          <button type="button" id="btnToggleRegister" class="btn-link">Não tem conta? Cadastre-se</button>
-        </form>
-
-        <div class="divider">
-          <span>OU</span>
+          <h3 class="text-lg font-bold text-white mb-2">Desempenho Otimizado</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Construído para rodar a 60 FPS estáveis tanto em PCs quanto em navegadores mobile com consumo reduzido de memória.
+          </p>
         </div>
 
-        <div id="googleBtn" class="google-btn-container"></div>
+        <!-- Card 2 -->
+        <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-4">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Sistema de Habilidades</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Árvore de melhorias procedural com dezenas de combinações de poderes ofensivos e defensivos para cada partida.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Drops & Inventário</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Inimigos deixam orbes de XP, moedas e itens especiais que podem ser combinados para desbloquear relíquias lendárias.
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/40 py-8 mt-12 text-center text-sm text-slate-500">
+      <p>Construído com Godot Engine &amp; Web Technologies.</p>
+    </footer>
+
+  </div>
+
+  <!-- Modal de Controles -->
+  <div id="modal-controles" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="glass-card rounded-2xl p-6 max-w-sm w-full mx-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="font-bold text-lg text-white flex items-center gap-2">
+          <i data-lucide="help-circle" class="w-5 h-5 text-indigo-400"></i> Guia de Teclas
+        </h4>
+        <button onclick="fecharModalControles()" class="text-slate-400 hover:text-white" aria-label="Fechar" title="Fechar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between items-center py-1.5 border-b border-slate-800">
+          <span class="text-slate-400">Movimentação</span>
+          <span class="font-mono bg-slate-800 px-2 py-0.5 rounded text-indigo-300">W, A, S, D</span>
+        </div>
+        <div class="flex justify-between items-center py-1.5 border-b border-slate-800">
+          <span class="text-slate-400">Ataque Básico</span>
+          <span class="font-mono bg-slate-800 px-2 py-0.5 rounded text-indigo-300">Botão Esquerdo</span>
+        </div>
+        <div class="flex justify-between items-center py-1.5 border-b border-slate-800">
+          <span class="text-slate-400">Esquiva / Dash</span>
+          <span class="font-mono bg-slate-800 px-2 py-0.5 rounded text-indigo-300">Espaço</span>
+        </div>
+        <div class="flex justify-between items-center py-1.5">
+          <span class="text-slate-400">Pausar / Menu</span>
+          <span class="font-mono bg-slate-800 px-2 py-0.5 rounded text-indigo-300">ESC</span>
+        </div>
       </div>
     </div>
+  </div>
 
-    <script src="/config.js"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="auth/google-auth.js" defer></script>
-    <script src="js/app.js" defer></script>
-  </body>
+  <!-- Scripts Interativos -->
+  <script>
+    // Inicializa ícones Lucide
+    lucide.createIcons();
+
+    // Simulação do botão Iniciar Jogo
+    function iniciarJogoSimulado() {
+      const container = document.getElementById('game-placeholder');
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-4 animate-pulse">
+          <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-indigo-300 font-medium">Carregando WebAssembly & Assets...</span>
+        </div>
+      `;
+
+      setTimeout(() => {
+        container.innerHTML = `
+          <div class="text-center p-6 space-y-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CANVAS ATIVO</span>
+            <h4 class="text-2xl font-bold text-white">Godot Runtime Rodando!</h4>
+            <p class="text-slate-400 text-sm">O jogo estaria renderizando em tempo real aqui dentro.</p>
+          </div>
+        `;
+      }, 1500);
+    }
+
+    // Controle de tela cheia
+    function toggleTelaCheia() {
+      const el = document.getElementById('jogo');
+      if (!document.fullscreenElement) {
+        el.requestFullscreen().catch(() => alert("Não foi possível entrar em tela cheia"));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Modal de controles
+    function abrirModalControles() {
+      const modal = document.getElementById('modal-controles');
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function fecharModalControles() {
+      const modal = document.getElementById('modal-controles');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    // Animação de partículas no fundo usando Canvas
+    (function () {
+      const canvas = document.getElementById('bg-particles');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const particles = [];
+      const particleCount = 45;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          radius: Math.random() * 1.8 + 0.5,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          alpha: Math.random() * 0.5 + 0.2
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(165, 180, 252, ${p.alpha})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
 </html>
