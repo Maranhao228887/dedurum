@@ -2,7 +2,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. Elementos da interface (tenta os seletores mais comuns do seu HTML)
   const inputBusca = document.querySelector('input[type="text"]') || document.getElementById('inputBusca');
   const btnBuscar = document.querySelector('button.bg-red-600') || document.querySelector('button') || document.getElementById('btnBuscar');
+  // Procura a tela de loading/splash e oculta
+  const loadingScreen = document.getElementById('loading') || 
+                        document.getElementById('splash') || 
+                        document.querySelector('.loading-screen') ||
+                        document.querySelector('.splash-screen');
   
+  if (loadingScreen) {
+    loadingScreen.style.display = 'none';
+  }
   // Container onde a lista de sugestões suspensa é exibida
   let containerSugestoes = document.getElementById('sugestoesBusca') || document.querySelector('.sugestoes-container');
 
