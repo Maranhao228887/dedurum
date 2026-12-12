@@ -1,26 +1,32 @@
-import 'dotenv/config.js';
-import app from './src/app.js';
+import os from 'os';
+import { config } from './src/config/env.js';
+import { initDb } from './src/database/db.js';
+import { criarApp } from './src/app.js';
 
-function startServer(port) {
-  return new Promise((resolve, reject) => {
-    const server = app.listen(port, () => {
-      resolve(port);
-    });
-
-    server.on('error', (error) => {
-      if (error.code === 'EADDRINUSE') {
-        resolve(startServer(port + 1));
-        return;
-      }
-
-      reject(error);
-    });
-  });
+function ipLocal() {
+  for (const redes of Object.values(os.networkInterfaces())) {
+    for (const rede of redes || []) {
+      if (rede.family === 'IPv4' && !rede.internal) return rede.address;
+    }
+  }
+  return null;
 }
 
-const preferredPort = Number(process.env.PORT) || 3000;
+try {
+  await initDb(); // falha cedo se o banco ou a migração tiverem problema
+} catch (err) {
+  console.error('Erro ao inicializar o banco de dados:', err);
+  process.exit(1);
+}
 
-const PORT = await startServer(preferredPort);
+if (!config.omdbApiKey) {
+  console.warn('⚠️  OMDB_API_KEY não definida no .env — a busca de filmes não vai funcionar.');
+}
 
-console.log(`🚀 Servidor rodando na porta ${PORT}`);
-console.log(`📍 Base URL: http://localhost:${PORT}/api/filmes`);
+criarApp().listen(config.port, '0.0.0.0', () => {
+  const ip = ipLocal();
+  console.log('\n Servidor Cineflix ativo!');
+  console.log(`> No PC:      http://localhost:${config.port}`);
+  if (ip) console.log(`> No celular: http://${ip}:${config.port}`);
+  console.log('');
+});

@@ -1,20 +1,26 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import authRoutes from './routes/authRoutes.js';
 import filmeRoutes from './routes/filmeRoutes.js';
+import { naoEncontrado, tratarErros } from './middlewares/errorHandler.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const app = express();
-const publicUrl = process.env.APP_PUBLIC_URL || 'http://localhost:3000';
+export function criarApp() {
+  const app = express();
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-app.get('/config.js', (_, res) => {
-  res.type('application/javascript');
-  res.send(`window.APP_PUBLIC_URL = ${JSON.stringify(publicUrl)};`);
-});
-app.use('/api/filmes', filmeRoutes);
+  app.use(express.json({ limit: '100kb' }));
+  app.use(express.static(path.join(__dirname, 'public')));
 
-export default app;
+  app.use('/api/auth', authRoutes);
+  app.use('/api/filmes', filmeRoutes);
+
+  app.use(naoEncontrado);
+  app.use(tratarErros);
+
+  return app;
+}
+
+// Express 4 não trata rejeições de promise; o asyncHandler cobre as rotas.
+// Express 5 não precisa dele, mas ele continua funcionando.
