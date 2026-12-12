@@ -1,25 +1,17 @@
 import { Router } from 'express';
-import {
-  pesquisarFilmesOmdb,
-  listarFilmes,
-  buscarFilmePorId,
-  mostrarAvaliacaoPublica,
-  criarFilme,
-  atualizarFilme,
-  deletarFilme,
-  atualizarTraducoes
-} from '../controllers/filmeController.js';
+import * as filmes from '../controllers/filmeController.js';
+import { exigirLogin } from '../middlewares/auth.js';
+import { asyncHandler } from '../middlewares/errorHandler.js';
 
 const router = Router();
 
-// /buscar DEVE vir antes de /:id
-router.get('/buscar', pesquisarFilmesOmdb);
-router.get('/avaliacao/:id', mostrarAvaliacaoPublica);
-router.post('/atualizar-traducoes', atualizarTraducoes);
-router.get('/', listarFilmes);
-router.get('/:id', buscarFilmePorId);
-router.post('/', criarFilme);
-router.put('/:id', atualizarFilme);
-router.delete('/:id', deletarFilme);
+router.use(exigirLogin);
+
+// /buscar deve vir antes de /:id
+router.get('/buscar', asyncHandler(filmes.pesquisar));
+router.get('/', asyncHandler(filmes.listar));
+router.post('/', asyncHandler(filmes.criar));
+router.put('/:id', asyncHandler(filmes.atualizar));
+router.delete('/:id', asyncHandler(filmes.remover));
 
 export default router;

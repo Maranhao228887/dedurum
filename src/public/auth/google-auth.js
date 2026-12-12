@@ -1,41 +1,30 @@
-﻿function handleCredentialResponse(response) {
-  const payloadBase64 = response.credential.split('.')[1];
-  const decodedData = JSON.parse(atob(payloadBase64));
+﻿// Só configura e desenha o botão do Google.
+// O login em si (envio do token ao servidor) fica em js/auth.js.
+const GOOGLE_CLIENT_ID = '14529111101-p9n4s3une9pc0qkttpgcpr3bgepaldc0.apps.googleusercontent.com';
 
-  const usuario = {
-    name: decodedData.name,
-    email: decodedData.email,
-    picture: decodedData.picture
-  };
+function iniciarGoogle(tentativas = 0) {
+  const botao = document.getElementById('googleBtn');
+  if (!botao) return;
 
-  localStorage.setItem('user', JSON.stringify(usuario));
-
-  const authOverlay = document.getElementById('auth-overlay');
-  if (authOverlay) {
-    authOverlay.classList.add('hidden');
-  }
-
-  if (typeof window.liberarAcessoApp === 'function') {
-    window.liberarAcessoApp(usuario);
-  }
-
-  alert(`Bem-vindo, ${decodedData.name}!`);
-}
-
-window.addEventListener('load', function () {
-  const googleButton = document.getElementById('googleBtn');
-
-  if (!googleButton || !window.google || !window.google.accounts) {
+  // A biblioteca do Google carrega de forma assíncrona: tenta de novo por ~5s.
+  if (!window.google?.accounts?.id) {
+    if (tentativas < 50) setTimeout(() => iniciarGoogle(tentativas + 1), 100);
+    else console.warn('Biblioteca do Google não carregou.');
     return;
   }
 
   window.google.accounts.id.initialize({
-    client_id: '14529111101-p9n4s3une9pc0qkttpgcpr3bgepaldc0.apps.googleusercontent.com',
-    callback: handleCredentialResponse
+    client_id: GOOGLE_CLIENT_ID,
+    // Chama a função no momento do clique, então a ordem dos scripts não importa.
+    callback: (resposta) => window.handleCredentialResponse?.(resposta)
   });
 
-  window.google.accounts.id.renderButton(
-    googleButton,
-    { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with' }
-  );
-});
+  window.google.accounts.id.renderButton(botao, {
+    theme: 'filled_black',
+    size: 'large',
+    shape: 'pill',
+    text: 'continue_with'
+  });
+}
+
+window.addEventListener('load', () => iniciarGoogle());

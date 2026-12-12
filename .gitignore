@@ -19,4 +19,6 @@ Thumbs.db
 # Configurações do VS Code ou editores
 .vscode/
 .idea/
-src/database/*.db
+
+# Bancos de dados locais (em qualquer pasta)
+*.db

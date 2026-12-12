@@ -1,0 +1,1 @@
+window.APP_PUBLIC_URL = 'http://localhost:3000';
